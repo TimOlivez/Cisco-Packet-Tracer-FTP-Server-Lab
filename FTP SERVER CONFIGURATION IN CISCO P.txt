@@ -1,0 +1,130 @@
+FTP SERVER CONFIGURATION IN CISCO PACKET TRACER
+Topology: 1 Router (Default Gateway) + 1 Switch (2960) + 1 FTP Server + 4 Client PCs
+Author: TIM OLIVEZ
+
+================================================================================
+1. NETWORK ADDRESSING TABLE
+================================================================================
+Device         Interface             IP Address     Subnet Mask     Default Gateway
+Router0        GigabitEthernet0/0    192.168.1.1    255.255.255.0   N/A
+FTP-Server     FastEthernet0         192.168.1.2    255.255.255.0   192.168.1.1
+PC0            FastEthernet0         192.168.1.10   255.255.255.0   192.168.1.1
+PC1            FastEthernet0         192.168.1.11   255.255.255.0   192.168.1.1
+PC2            FastEthernet0         192.168.1.12   255.255.255.0   192.168.1.1
+PC3            FastEthernet0         192.168.1.13   255.255.255.0   192.168.1.1
+
+================================================================================
+2. STEP-BY-STEP LAB PROCEDURES
+================================================================================
+
+Step 1: Build the Network Topology
+1. Drag 1 Router (2911 or 1941), 1 Switch (2960-24TT), 1 Server, and 4 PCs (PC0-PC3) onto the workspace.
+2. Connect all devices using Copper Straight-Through cables:
+   - Router GigabitEthernet0/0 to Switch GigabitEthernet0/1
+   - FTP-Server FastEthernet0 to Switch FastEthernet0/1
+   - PC0 FastEthernet0 to Switch FastEthernet0/2
+   - PC1 FastEthernet0 to Switch FastEthernet0/3
+   - PC2 FastEthernet0 to Switch FastEthernet0/4
+   - PC3 FastEthernet0 to Switch FastEthernet0/5
+
+Step 2: Assign Static IP Parameters
+1. Open FTP-Server -> Desktop -> IP Configuration and enter IP 192.168.1.2, Subnet Mask 255.255.255.0, and Default Gateway 192.168.1.1.
+2. Repeat for PC0 (192.168.1.10), PC1 (192.168.1.11), PC2 (192.168.1.12), and PC3 (192.168.1.13) using Subnet Mask 255.255.255.0 and Default Gateway 192.168.1.1.
+
+Step 3: Configure the FTP Service and User Accounts
+1. Click FTP-Server -> Services -> FTP and confirm the service is switched On.
+2. Create an Admin account:
+   - Username: admin | Password: admin123
+   - Permissions: Check Write, Read, Delete, Rename, and List, then click Add.
+3. Create a Guest account:
+   - Username: guest | Password: guest123
+   - Permissions: Check Read and List only, then click Add.
+
+================================================================================
+3. RAW CLI CONFIGURATION SCRIPTS (NO HOSTNAME)
+================================================================================
+
+Router CLI Configuration:
+enable
+configure terminal
+interface GigabitEthernet0/0
+ description Connection to LAN Switch
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+exit
+end
+write memory
+
+Switch CLI Configuration:
+enable
+configure terminal
+interface GigabitEthernet0/1
+ description Uplink to Router
+ switchport mode access
+ spanning-tree portfast
+exit
+interface FastEthernet0/1
+ description Connection to FTP Server
+ switchport mode access
+ spanning-tree portfast
+exit
+interface range FastEthernet0/2 - 5
+ description Connections to Client PCs
+ switchport mode access
+ spanning-tree portfast
+exit
+end
+write memory
+
+================================================================================
+4. CLIENT VERIFICATION AND FILE TRANSFER COMMANDS
+================================================================================
+
+PC0 (Upload via Admin):
+1. Create pc0_file.txt in Text Editor.
+2. Open Command Prompt and run:
+ping 192.168.1.1
+ping 192.168.1.2
+ftp 192.168.1.2
+admin
+admin123
+put pc0_file.txt
+dir
+quit
+
+PC1 (Upload via Admin):
+1. Create pc1_file.txt in Text Editor.
+2. Open Command Prompt and run:
+ftp 192.168.1.2
+admin
+admin123
+put pc1_file.txt
+dir
+quit
+
+PC2 (Download via Guest):
+ftp 192.168.1.2
+guest
+guest123
+dir
+get pc0_file.txt
+quit
+dir
+
+PC3 (Verify Upload Restriction via Guest):
+1. Create test_deny.txt in Text Editor.
+2. Open Command Prompt and run (verify transfer is denied):
+ftp 192.168.1.2
+guest
+guest123
+put test_deny.txt
+quit
+
+================================================================================
+5. QUICK-REFERENCE FTP COMMANDS
+================================================================================
+dir                 List all files stored on the FTP server
+put filename.txt    Upload a file from the local PC to the FTP server
+get filename.txt    Download a file from the FTP server to the local PC
+delete filename.txt Delete a file stored on the FTP server
+quit                Close the FTP session and return to Command Prompt
